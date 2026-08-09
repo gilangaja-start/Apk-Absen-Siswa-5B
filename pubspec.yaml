@@ -1,0 +1,94 @@
+name: absen_ku
+description: Aplikasi Absensi Karyawan
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ^6.1.0
+  provider: ^6.0.5
+  shared_preferences: ^2.2.2
+  intl: ^0.18.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+EOFmkdir -p lib/models lib/providers lib/pages
+# Buat main.dart
+cat > lib/main.dart << 'EOF'
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'pages/splash_page.dart';
+import 'pages/login_page.dart';
+import 'pages/home_page.dart';
+import 'pages/absen_page.dart';
+import 'pages/history_page.dart';
+import 'pages/profile_page.dart';
+import 'providers/auth_provider.dart';
+import 'providers/absen_provider.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  runApp(MyApp(prefs: prefs));
+}
+
+class MyApp extends StatelessWidget {
+  final SharedPreferences prefs;
+  const MyApp({super.key, required this.prefs});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider(prefs: prefs),
+        ),
+        ChangeNotifierProvider(create: (_) => AbsenProvider()),
+      ],
+      child: MaterialApp(
+        title: 'AbsenKu',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          primaryColor: const Color(0xFF1A237E),
+          scaffoldBackgroundColor: const Color(0xFFF5F7FA),
+          fontFamily: GoogleFonts.poppins().fontFamily,
+          appBarTheme: const AppBarTheme(
+            elevation: 0,
+            centerTitle: true,
+            backgroundColor: Color(0xFF1A237E),
+            foregroundColor: Colors.white,
+          ),
+          elevatedButtonTheme: ElevatedButtonThemeData(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1A237E),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+        home: const SplashPage(),
+        routes: {
+          '/login': (context) => const LoginPage(),
+          '/home': (context) => const HomePage(),
+          '/absen': (context) => const AbsenPage(),
+          '/history': (context) => const HistoryPage(),
+          '/profile': (context) => const ProfilePage(),
+        },
+      ),
+    );
+  }
+}
